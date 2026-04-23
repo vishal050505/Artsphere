@@ -1,0 +1,5 @@
+{
+  "name": "ArtSphere - Modern Online Gallery & Marketplace",
+  "description": "A comprehensive art marketplace platform featuring role-based access, artwork CRUD, shopping cart, and administrative analytics, built with a focus on minimalist aesthetic and seamless user experience.",
+  "requestFramePermissions": []
+}
