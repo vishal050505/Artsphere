@@ -9,6 +9,7 @@ import AdminPanel from './components/AdminPanel';
 import Cart from './components/Cart';
 import UserDashboard from './components/UserDashboard';
 import Login from './components/Login';
+import ArtworkDetail from './components/ArtworkDetail';
 import Register from './components/Register';
 import StatefulCounter from './components/examples/StatefulCounter';
 import StatelessDisplay from './components/examples/StatelessDisplay';
@@ -75,9 +76,10 @@ const App: React.FC = () => {
       <div className={`min-h-screen flex flex-col transition-all duration-1000 ease-out ${showSplash ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'}`}>
         <Navbar user={user} logout={logout} cartCount={cart.reduce((s, i) => s + i.quantity, 0)} />
         
-        <main className="flex-grow pb-20">
+        <main className="flex-grow">
           <Routes>
             <Route path="/" element={<Gallery onAddToCart={addToCart} user={user} />} />
+            <Route path="/artwork/:id" element={<ArtworkDetail onAddToCart={addToCart} user={user} />} />
             <Route path="/login" element={<Login onLogin={login} />} />
             <Route path="/register" element={<Register onRegister={login} />} />
             <Route path="/cart" element={<Cart cart={cart} setCart={setCart} user={user} />} />

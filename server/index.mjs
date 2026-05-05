@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import { MongoClient } from 'mongodb';
+import Razorpay from 'razorpay';
 
 const app = express();
 const port = Number(process.env.API_PORT || 4000);
@@ -12,243 +13,29 @@ app.use(cors({ origin: ['http://localhost:3000', 'http://127.0.0.1:3000'] }));
 app.use(express.json({ limit: '1mb' }));
 
 const initialArtworks = [
-  // FAMOUS MASTERPIECES - Top Gallery (verified working images)
-  {
-    id: 'global-1',
-    title: 'Mona Lisa',
-    artist: 'Leonardo da Vinci',
-    description: 'A Renaissance portrait admired worldwide for its subtle expression and masterful sfumato technique.',
-    category: 'Painting',
-    price: 2400000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/1540px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-6',
-    title: 'The Creation of Adam',
-    artist: 'Michelangelo',
-    description: 'A monumental Sistine Chapel scene known globally for the almost-touching hands of God and Adam.',
-    category: 'Painting',
-    price: 2300000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Michelangelo_-_Creation_of_Adam.jpg/1540px-Michelangelo_-_Creation_of_Adam.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-5',
-    title: 'The Birth of Venus',
-    artist: 'Sandro Botticelli',
-    description: 'An Italian Renaissance icon presenting Venus emerging from the sea with lyrical elegance.',
-    category: 'Painting',
-    price: 2100000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Sandro_Botticelli_-_La_Nascita_di_Venere.jpg/1540px-Sandro_Botticelli_-_La_Nascita_di_Venere.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-21',
-    title: 'American Gothic',
-    artist: 'Grant Wood',
-    description: 'An iconic American painting depicting a farmer and his daughter with a Gothic farmhouse, symbolizing rural America.',
-    category: 'Painting',
-    price: 1850000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Grant_Wood_-_American_Gothic_-_Google_Art_Project.jpg/800px-Grant_Wood_-_American_Gothic_-_Google_Art_Project.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-22',
-    title: 'Wanderer Above the Sea of Fog',
-    artist: 'Caspar David Friedrich',
-    description: 'A Romantic masterpiece of a man gazing over a misty landscape, evoking introspection and sublime beauty.',
-    category: 'Painting',
-    price: 1750000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Caspar_David_Friedrich_-_Wanderer_Above_the_Sea_of_Fog.jpg/800px-Caspar_David_Friedrich_-_Wanderer_Above_the_Sea_of_Fog.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-23',
-    title: 'The Kiss',
-    artist: 'Gustav Klimt',
-    description: 'A sumptuous Art Nouveau masterpiece with gold leaf, depicting a couple in intimate embrace with ornate robes.',
-    category: 'Painting',
-    price: 2050000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Gustav_Klimt_016.jpg/800px-Gustav_Klimt_016.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-3',
-    title: 'The Great Wave off Kanagawa',
-    artist: 'Katsushika Hokusai',
-    description: 'A Japanese ukiyo-e masterpiece showing a dramatic wave with Mount Fuji in the distance.',
-    category: 'Sketch',
-    price: 920000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/The_Great_Wave_off_Kanagawa.jpg/1024px-The_Great_Wave_off_Kanagawa.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-4',
-    title: 'Girl with a Pearl Earring',
-    artist: 'Johannes Vermeer',
-    description: 'A Dutch Golden Age tronie famous for its luminous gaze, pearl earring, and quiet mystery.',
-    category: 'Painting',
-    price: 1650000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/800px-1665_Girl_with_a_Pearl_Earring.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-9',
-    title: 'The Scream',
-    artist: 'Edvard Munch',
-    description: 'A powerful image of modern anxiety, recognized around the world for its emotional intensity.',
-    category: 'Painting',
-    price: 1520000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg/800px-Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-10',
-    title: 'Water Lilies',
-    artist: 'Claude Monet',
-    description: 'A serene Impressionist view of light, reflection, and nature from Monet\'s garden at Giverny.',
-    category: 'Painting',
-    price: 1280000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/The_Japanese_Footbridge_and_the_Water_Lily_Pool%2C_Giverny_-_1938%2C_Ryerson.jpg/1024px-The_Japanese_Footbridge_and_the_Water_Lily_Pool%2C_Giverny_-_1938%2C_Ryerson.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-12',
-    title: 'The Persistence of Memory',
-    artist: 'Salvador Dali',
-    description: 'A surreal landscape with melting clocks that reshaped how the world imagines time and dreams.',
-    category: 'Digital Art',
-    price: 1720000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/en/d/dd/The_Persistence_of_Memory.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-14',
-    title: 'Sunflowers',
-    artist: 'Vincent van Gogh',
-    description: 'A vibrant study of golden sunflowers, one of van Gogh\'s most recognizable and beloved works.',
-    category: 'Painting',
-    price: 1680000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Sunflowers_-_National_Gallery_London.jpg/800px-Van_Gogh_-_Sunflowers_-_National_Gallery_London.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-18',
-    title: 'Nighthawks',
-    artist: 'Edward Hopper',
-    description: 'A quintessentially American painting of a late-night diner, capturing urban solitude and isolation.',
-    category: 'Painting',
-    price: 1650000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Nighthawks_by_Edward_Hopper_1942.jpg/1024px-Nighthawks_by_Edward_Hopper_1942.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-11',
-    title: 'The Night Watch',
-    artist: 'Rembrandt van Rijn',
-    description: 'A grand Dutch Baroque group portrait known for its dramatic light and sense of movement.',
-    category: 'Painting',
-    price: 1980000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/The_Night_Watch_-_HD.jpg/1024px-The_Night_Watch_-_HD.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-16',
-    title: 'A Sunday on La Grande Jatte',
-    artist: 'Georges Seurat',
-    description: 'A pointillist masterpiece depicting Parisians enjoying leisure by the Seine on a Sunday afternoon.',
-    category: 'Painting',
-    price: 1920000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg/1024px-A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'global-15',
-    title: 'Self-Portrait with Bandaged Ear',
-    artist: 'Vincent van Gogh',
-    description: 'An iconic self-portrait showing van Gogh in a contemplative mood, wearing a distinctive bandage.',
-    category: 'Painting',
-    price: 1720000,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_self_portrait_with_bandaged_ear.jpg/600px-Van_Gogh_self_portrait_with_bandaged_ear.jpg',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-
-  // CUSTOM ARTWORKS - At Bottom (verified working)
-  {
-    id: '1',
-    title: 'Ethereal Whispers',
-    artist: 'Elena Rossi',
-    description: 'A captivating abstract piece exploring the boundary between dreams and reality.',
-    category: 'Painting',
-    price: 95000,
-    imageUrl: 'https://images.unsplash.com/photo-1541963463532-d68292c34b19?auto=format&fit=crop&w=800&q=80',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    title: 'Midnight Serenade',
-    artist: 'Marcus Thorne',
-    description: 'A dark yet vibrant digital composition representing urban isolation.',
-    category: 'Digital Art',
-    price: 35000,
-    imageUrl: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=800&q=80',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '3',
-    title: 'Gilded Silence',
-    artist: 'Sophia Chen',
-    description: 'Fine charcoal sketch highlighting the intricate details of a classic bust.',
-    category: 'Sketch',
-    price: 25000,
-    imageUrl: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=80',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '4',
-    title: 'Neon Horizon',
-    artist: 'Liam Volt',
-    description: 'Futuristic landscape shot using long exposure techniques.',
-    category: 'Photography',
-    price: 65000,
-    imageUrl: 'https://images.unsplash.com/photo-1501472312651-726afe119ff1?auto=format&fit=crop&w=800&q=80',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '5',
-    title: 'Veridian Flux',
-    artist: 'Aria Green',
-    description: 'Organic forms merging in a textured oil on canvas masterpiece.',
-    category: 'Painting',
-    price: 155000,
-    imageUrl: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=800&q=80',
-    availability: 'available',
-    createdAt: new Date().toISOString(),
-  },
+  { id: 'global-1',  title: 'Mona Lisa',                       artist: 'Leonardo da Vinci',    year: 1503, description: 'A Renaissance portrait admired worldwide for its subtle expression and masterful sfumato technique.',                                         category: 'Painting',    price: 240000, imageUrl: 'https://images.unsplash.com/photo-1580136579312-94651dfd596d?auto=format&fit=crop&w=800&q=80',  availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-21', title: 'American Gothic',                  artist: 'Grant Wood',            year: 1930, description: 'An iconic American painting depicting a farmer and his daughter with a Gothic farmhouse, symbolizing rural America.',                      category: 'Painting',    price: 185000, imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-22', title: 'Wanderer Above the Sea of Fog',   artist: 'Caspar David Friedrich',year: 1818, description: 'A Romantic masterpiece of a man gazing over a misty landscape, evoking introspection and sublime beauty.',                                category: 'Painting',    price: 175000, imageUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-23', title: 'The Kiss',                         artist: 'Gustav Klimt',          year: 1908, description: 'A sumptuous Art Nouveau masterpiece with gold leaf, depicting a couple in intimate embrace with ornate robes.',                           category: 'Painting',    price: 205000, imageUrl: 'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-3',  title: 'The Great Wave off Kanagawa',     artist: 'Katsushika Hokusai',    year: 1831, description: 'A Japanese ukiyo-e masterpiece showing a dramatic wave with Mount Fuji in the distance.',                                                  category: 'Sketch',      price: 92000, imageUrl: 'https://images.metmuseum.org/CRDImages/as/original/DP130155.jpg',                                    availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-4',  title: 'Girl with a Pearl Earring',       artist: 'Johannes Vermeer',      year: 1665, description: 'A Dutch Golden Age tronie famous for its luminous gaze, pearl earring, and quiet mystery.',                                               category: 'Painting',    price: 165000, imageUrl: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-9',  title: 'The Scream',                       artist: 'Edvard Munch',          year: 1893, description: 'A powerful image of modern anxiety, recognized around the world for its emotional intensity.',                                             category: 'Painting',    price: 152000, imageUrl: 'https://images.unsplash.com/photo-1533158326339-7f3cf2404354?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-10', title: 'Water Lilies',                     artist: 'Claude Monet',          year: 1906, description: "A serene Impressionist view of light, reflection, and nature from Monet's garden at Giverny.",                                             category: 'Painting',    price: 128000, imageUrl: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-12', title: 'The Persistence of Memory',       artist: 'Salvador Dali',         year: 1931, description: 'A surreal landscape with melting clocks that reshaped how the world imagines time and dreams.',                                            category: 'Digital Art', price: 172000, imageUrl: 'https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-14', title: 'Sunflowers',                       artist: 'Vincent van Gogh',      year: 1888, description: "A vibrant study of golden sunflowers, one of van Gogh's most recognizable and beloved works.",                                             category: 'Painting',    price: 168000, imageUrl: 'https://images.unsplash.com/photo-1474557157379-8aa74a6ef541?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-18', title: 'Nighthawks',                       artist: 'Edward Hopper',         year: 1942, description: 'A quintessentially American painting of a late-night diner, capturing urban solitude and isolation.',                                       category: 'Painting',    price: 165000, imageUrl: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-11', title: 'The Night Watch',                  artist: 'Rembrandt van Rijn',    year: 1642, description: 'A grand Dutch Baroque group portrait known for its dramatic light and sense of movement.',                                                  category: 'Painting',    price: 198000, imageUrl: 'https://images.unsplash.com/photo-1552083375-1447ce886485?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-16', title: 'A Sunday on La Grande Jatte',     artist: 'Georges Seurat',        year: 1886, description: 'A pointillist masterpiece depicting Parisians enjoying leisure by the Seine on a Sunday afternoon.',                                       category: 'Painting',    price: 192000, imageUrl: 'https://images.unsplash.com/photo-1569587112025-0d460e81a126?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: 'global-15', title: 'Self-Portrait with Bandaged Ear', artist: 'Vincent van Gogh',      year: 1889, description: 'An iconic self-portrait showing van Gogh in a contemplative mood, wearing a distinctive bandage.',                                          category: 'Painting',    price: 172000, imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: '1', title: 'Ethereal Whispers',  artist: 'Elena Rossi',   year: 2019, description: 'A captivating abstract piece exploring the boundary between dreams and reality.',   category: 'Painting',     price:  95000, imageUrl: 'https://images.unsplash.com/photo-1541963463532-d68292c34b19?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: '2', title: 'Midnight Serenade', artist: 'Marcus Thorne', year: 2021, description: 'A dark yet vibrant digital composition representing urban isolation.',               category: 'Digital Art',  price:  35000, imageUrl: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: '3', title: 'Gilded Silence',    artist: 'Sophia Chen',   year: 2020, description: 'Fine charcoal sketch highlighting the intricate details of a classic bust.',         category: 'Sketch',       price:  25000, imageUrl: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: '4', title: 'Neon Horizon',      artist: 'Liam Volt',     year: 2022, description: 'Futuristic landscape shot using long exposure techniques.',                          category: 'Photography',  price:  65000, imageUrl: 'https://images.unsplash.com/photo-1501472312651-726afe119ff1?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
+  { id: '5', title: 'Veridian Flux',     artist: 'Aria Green',    year: 2023, description: 'Organic forms merging in a textured oil on canvas masterpiece.',                    category: 'Painting',     price: 155000, imageUrl: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=800&q=80', availability: 'available', createdAt: new Date().toISOString() },
 ];
 
 let db;
+
 
 const hashPassword = (password, salt = crypto.randomBytes(16).toString('hex')) => {
   const hash = crypto.pbkdf2Sync(password, salt, 120000, 64, 'sha512').toString('hex');
@@ -380,6 +167,12 @@ app.get('/api/users', asyncRoute(async (_req, res) => {
 app.get('/api/artworks', asyncRoute(async (_req, res) => {
   const artworks = await collections().artworks.find({}, { projection: { _id: 0 } }).sort({ order: 1 }).toArray();
   res.json(artworks);
+}));
+
+app.get('/api/artworks/:id', asyncRoute(async (req, res) => {
+  const artwork = await collections().artworks.findOne({ id: req.params.id }, { projection: { _id: 0 } });
+  if (!artwork) return res.status(404).json({ message: 'Artwork not found.' });
+  res.json(artwork);
 }));
 
 app.post('/api/artworks', asyncRoute(async (req, res) => {
@@ -537,6 +330,48 @@ app.delete('/api/users/:id', asyncRoute(async (req, res) => {
   
   res.json({ success: true, message: 'User deleted, orders cancelled, and paintings released for acquisition.' });
 }));
+
+// Ã¢â€â‚¬Ã¢â€â‚¬ Razorpay Endpoints Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID || '',
+  key_secret: process.env.RAZORPAY_KEY_SECRET || '',
+});
+
+// Expose public key to frontend
+app.get('/api/razorpay/key', (_req, res) => {
+  res.json({ key: process.env.RAZORPAY_KEY_ID || '' });
+});
+
+// Create a Razorpay order
+app.post('/api/razorpay/order', asyncRoute(async (req, res) => {
+  const { amount, currency = 'INR', receipt } = req.body;
+  if (!amount || amount <= 0) {
+    return res.status(400).json({ message: 'Invalid amount.' });
+  }
+  const order = await razorpay.orders.create({
+    amount: Math.round(amount), // in paise
+    currency,
+    receipt: receipt || `rcpt_${Date.now()}`,
+  });
+  res.json(order);
+}));
+
+// Verify Razorpay payment signature
+app.post('/api/razorpay/verify', asyncRoute(async (req, res) => {
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+  const body = razorpay_order_id + '|' + razorpay_payment_id;
+  const expectedSignature = crypto
+    .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || '')
+    .update(body)
+    .digest('hex');
+  const isAuthentic = expectedSignature === razorpay_signature;
+  if (isAuthentic) {
+    res.json({ success: true, message: 'Payment verified successfully.' });
+  } else {
+    res.status(400).json({ success: false, message: 'Payment signature mismatch.' });
+  }
+}));
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 app.use((error, _req, res, _next) => {
   console.error(error);

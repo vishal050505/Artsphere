@@ -15,6 +15,7 @@ export interface Artwork {
   id: string;
   title: string;
   artist: string;
+  year?: number;
   description: string;
   category: string;
   price: number;

@@ -43,6 +43,8 @@ export const api = {
 
   getArtworks: () => request<Artwork[]>('/artworks'),
 
+  getArtwork: (id: string) => request<Artwork>(`/artworks/${id}`),
+
   saveArtwork: (artwork: Partial<Artwork>) =>
     request<Artwork>(artwork.id ? `/artworks/${artwork.id}` : '/artworks', {
       method: artwork.id ? 'PUT' : 'POST',
@@ -60,5 +62,19 @@ export const api = {
     request<Order>('/orders', {
       method: 'POST',
       body: JSON.stringify({ user, items, totalPrice, payment }),
+    }),
+
+  getRazorpayKey: () => request<{ key: string }>('/razorpay/key'),
+
+  createRazorpayOrder: (amount: number) =>
+    request<any>('/razorpay/order', {
+      method: 'POST',
+      body: JSON.stringify({ amount }),
+    }),
+
+  verifyRazorpayPayment: (data: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
+    request<{ success: boolean; message: string }>('/razorpay/verify', {
+      method: 'POST',
+      body: JSON.stringify(data),
     }),
 };
